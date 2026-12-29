@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 import sequelize from "./config/database.js";
+import sessionMiddleware from "./config/session.js";
 
 import "./models/index.js";
 
@@ -24,6 +25,9 @@ app.set("views", path.join(__dirname, "views"));
 
 // Static files
 app.use(express.static(path.join(__dirname, "public")));
+
+// Session middleware
+app.use(sessionMiddleware);
 
 // Routes
 app.use("/", userRoutes);

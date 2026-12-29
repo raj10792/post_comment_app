@@ -24,3 +24,24 @@ export const registerUser = async (userData) => {
 
   return user;
 };
+
+// Login authentication
+
+export const authenticateUser = async (email, password) => {
+  // Find user by email
+  const user = await User.unscoped().findOne({ where: { email } });
+
+  // Check whether user exists
+  if (!user) {
+    return null;
+  }
+
+  // Compare entered password with stored hash
+  const isPasswordValid = await bcrypt.compare(password, user.password);
+
+  if (!isPasswordValid) {
+    return null;
+  }
+
+  return user;
+};
