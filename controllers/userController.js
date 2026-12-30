@@ -7,6 +7,22 @@ export const dashboard = (req, res) => {
   });
 };
 
+// logout user
+export const logout = (req, res, next) => {
+  req.session.destroy((err) => {
+    if (err) {
+      return next(err);
+    }
+
+    res.clearCookie("sid", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+    });
+    res.redirect("/login");
+  });
+};
+
 // Display login page
 export const showLogin = (req, res) => {
   res.render("users/login", {

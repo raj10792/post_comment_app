@@ -4,6 +4,7 @@ import {
   register,
   showLogin,
   login,
+  logout,
   dashboard,
 } from "../controllers/userController.js";
 import { registerValidation } from "../middleware/userValidation.js";
@@ -22,5 +23,8 @@ router.post("/register", registerValidation, register);
 //login routes
 router.get("/login", showLogin);
 router.post("/login", login);
+
+// logout route
+router.post("/logout", requireAuth, logout);
 
 export default router;
