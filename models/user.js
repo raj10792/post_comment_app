@@ -43,6 +43,15 @@ User.init(
         },
       },
     },
+
+    role: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      defaultValue: "user",
+      validate: {
+        isIn: [["user", "admin"]],
+      },
+    },
   },
 );
 

@@ -36,4 +36,8 @@ const sessionMiddleware = session({
   },
 });
 
+export const closeSessionPool = async () => {
+  await pgPool.end();
+};
+
 export default sessionMiddleware;

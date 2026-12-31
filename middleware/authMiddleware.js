@@ -1,16 +1,14 @@
 import User from "../models/user.js";
 
-export const requireAuth = async (req, res, next) => {
+export const loadCurrentUser = async (req, res, next) => {
   try {
-    // Check whether user ID exists in session
-    if (!req.session.userId) {
-      return res.redirect("/login");
+    const userId = req.session.userId;
+    if (!userId) {
+      res.locals.currentUser = null;
+      return next();
     }
 
-    // Find logged-in user
-    const user = await User.findByPk(req.session.userId);
-
-    // Check whether user still exists
+    const user = await User.findByPk(userId);
     if (!user) {
       return req.session.destroy((err) => {
         if (err) {
@@ -18,15 +16,23 @@ export const requireAuth = async (req, res, next) => {
         }
 
         res.clearCookie("sid");
-        return res.redirect("/login");
+        res.locals.currentUser = null;
+        return next();
       });
     }
-    // Make user available in controllers and EJS
+
     req.user = user;
     res.locals.currentUser = user;
-
-    next();
+    return next();
   } catch (error) {
     next(error);
   }
+};
+
+export const requireAuth = (req, res, next) => {
+  if (!req.user) {
+    return res.redirect("/login");
+  }
+
+  return next();
 };
