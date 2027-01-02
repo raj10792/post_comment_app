@@ -134,25 +134,6 @@ describe("Post Service Tests", () => {
     expect(result).toBe(false);
   });
 
-  test("should prevent another user from deleting a post", async () => {
-    const post = {
-      id: 1,
-      title: "Test Post",
-      content: "Test Content",
-      userId: 2,
-    };
-
-    getPostById.mockResolvedValue(post);
-
-    req.params = { id: "1" };
-    req.user = { id: 10, role: "user" };
-
-    await destroy(req, res, next);
-
-    expect(deletePost).not.toHaveBeenCalled();
-    expect(res.status).toHaveBeenCalledWith(403);
-  });
-
   test("should return all posts with author and comments", async () => {
     const post = await Post.create({
       title: "Learning Node.js",

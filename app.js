@@ -10,6 +10,8 @@ import commentRoutes from "./routes/commentRoutes.js";
 
 import "./models/index.js";
 
+import { errorHandler } from "./middleware/errorHandler.js";
+
 const app = express();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -29,5 +31,15 @@ app.set("views", path.join(__dirname, "views"));
 app.use("/", userRoutes);
 app.use("/posts", postRoutes);
 app.use("/posts", commentRoutes);
+
+// Handle unknown routes
+app.use((req, res, next) => {
+  const error = new Error(`Route not found: ${req.originalUrl}`);
+  error.statusCode = 404;
+  next(error);
+});
+
+// Centralized error handler
+app.use(errorHandler);
 
 export default app;

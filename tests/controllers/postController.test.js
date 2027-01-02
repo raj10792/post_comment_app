@@ -10,10 +10,10 @@ jest.unstable_mockModule("../../services/postService.js", () => ({
 }));
 
 // Import the mocked service and controller.
-const { createPost, getPostById, updatePost } =
+const { createPost, getPostById, updatePost, deletePost } =
   await import("../../services/postService.js");
 
-const { showCreatePost, create, edit, update } =
+const { showCreatePost, create, edit, update, destroy } =
   await import("../../controllers/postController.js");
 
 describe("Post Controller Tests", () => {
@@ -37,6 +37,8 @@ describe("Post Controller Tests", () => {
     res = {
       render: jest.fn(),
       redirect: jest.fn(),
+      status: jest.fn().mockReturnThis(),
+      send: jest.fn(),
     };
 
     next = jest.fn();
@@ -187,5 +189,24 @@ describe("Post Controller Tests", () => {
 
     expect(getPostById).toHaveBeenCalledWith("1");
     expect(res.render).toHaveBeenCalledWith("posts/edit", { post });
+  });
+
+  test("should prevent another user from deleting a post", async () => {
+    const post = {
+      id: 1,
+      title: "Test Post",
+      content: "Test Content",
+      userId: 2,
+    };
+
+    getPostById.mockResolvedValue(post);
+
+    req.params = { id: "1" };
+    req.user = { id: 10, role: "user" };
+
+    await destroy(req, res, next);
+
+    expect(deletePost).not.toHaveBeenCalled();
+    expect(res.status).toHaveBeenCalledWith(403);
   });
 });

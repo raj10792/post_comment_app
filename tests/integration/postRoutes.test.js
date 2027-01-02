@@ -134,4 +134,79 @@ describe("Post Routes Integration Tests", () => {
     expect(comment.content).toBe("This is my first comment!");
     expect(comment.userId).toBe(user.id);
   });
+
+  test("authenticated owner can view edit post page", async () => {
+    const post = await Post.create({
+      title: "Original Title",
+      content: "Original Content",
+      userId: user.id,
+    });
+
+    const response = await agent.get(`/posts/${post.id}/edit`);
+
+    expect(response.status).toBe(200);
+    expect(response.text).toContain("Original Title");
+    expect(response.text).toContain("Original Content");
+  });
+
+  test("authenticated owner can update their post", async () => {
+    const post = await Post.create({
+      title: "Original Title",
+      content: "Original Content",
+      userId: user.id,
+    });
+
+    const response = await agent.post(`/posts/${post.id}/update`).send({
+      title: "Updated Title",
+      content: "Updated Content",
+    });
+
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe("/posts");
+
+    const updatedPost = await Post.findByPk(post.id);
+
+    expect(updatedPost.title).toBe("Updated Title");
+    expect(updatedPost.content).toBe("Updated Content");
+  });
+
+  test("user cannot update another users post", async () => {
+    const anotherUser = await User.create({
+      name: "Another User",
+      email: "another@example.com",
+      password: "hashed_password",
+    });
+
+    const post = await Post.create({
+      title: "Original Title",
+      content: "Original Content",
+      userId: anotherUser.id,
+    });
+
+    const response = await agent.post(`/posts/${post.id}/update`).send({
+      title: "Hacked Title",
+      content: "Hacked Content",
+    });
+
+    expect(response.status).toBe(403);
+
+    const unchangedPost = await Post.findByPk(post.id);
+    expect(unchangedPost.title).toBe("Original Title");
+  });
+
+  test("post owner can delete their post", async () => {
+    const post = await Post.create({
+      title: "Post to Delete",
+      content: "This post will be deleted",
+      userId: user.id,
+    });
+
+    const response = await agent.post(`/posts/${post.id}/delete`);
+
+    expect(response.status).toBe(302);
+    expect(response.headers.location).toBe("/posts");
+
+    const deletedPost = await Post.findByPk(post.id);
+    expect(deletedPost).toBeNull();
+  });
 });

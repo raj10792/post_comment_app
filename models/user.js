@@ -1,15 +1,13 @@
-import { Model, DataTypes } from "sequelize";
+import { DataTypes } from "sequelize";
 import sequelize from "../config/database.js";
 
-class User extends Model {}
-
-User.init(
+const User = sequelize.define(
+  "User",
   {
     name: {
       type: DataTypes.STRING,
       allowNull: false,
       validate: {
-        notEmpty: true,
         len: [2, 100],
       },
     },
@@ -25,10 +23,16 @@ User.init(
       type: DataTypes.STRING,
       allowNull: false,
     },
+    role: {
+      type: DataTypes.STRING(20),
+      allowNull: false,
+      defaultValue: "user",
+      validate: {
+        isIn: [["user", "admin"]],
+      },
+    },
   },
   {
-    sequelize,
-    modelName: "User",
     tableName: "users",
     timestamps: true,
     defaultScope: {
@@ -41,15 +45,6 @@ User.init(
         attributes: {
           include: ["password"],
         },
-      },
-    },
-
-    role: {
-      type: DataTypes.STRING,
-      allowNull: false,
-      defaultValue: "user",
-      validate: {
-        isIn: [["user", "admin"]],
       },
     },
   },
